@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Jual Jasa</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f7fb; color: #2c3e50; }
+    .container { max-width: 980px; margin: 32px auto; padding: 24px; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    h1, h2 { margin: 0 0 16px; }
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card { background: #fafbff; border: 1px solid #e1e7ef; border-radius: 12px; padding: 20px; }
+    .card strong { display: block; font-size: 24px; margin-bottom: 8px; }
+    .notice { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 16px; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e0e6ed; }
+    th { background: #f2f6fb; }
+    .status-buyer { color: #2c7a7b; }
+    .status-seller { color: #7b3f2c; }
+    .rating-stars { color: #f4b400; font-size: 18px; }
+    .small-note { color: #637381; font-size: 14px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Dashboard Jual Jasa</h1>
+    <div class="grid">
+      <div class="card">
+        <strong id="total-transaksi">0</strong>
+        <div>Jumlah transaksi</div>
+      </div>
+      <div class="card">
+        <strong id="average-rating">0.0</strong>
+        <div>Rating berdasarkan pembeli</div>
+        <div class="rating-stars" id="rating-stars">☆☆☆☆☆</div>
+      </div>
+      <div class="card" id="seller-notice-card">
+        <strong>Perhatian</strong>
+        <div id="seller-notice">Anda harus daftar akun jadi penjual jasa.</div>
+      </div>
+    </div>
+
+    <section style="margin-top: 28px;">
+      <h2>Riwayat Transaksi</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Jenis Akun</th>
+            <th>Detail Transaksi</th>
+            <th>Status</th>
+            <th>Rating</th>
+          </tr>
+        </thead>
+        <tbody id="transaction-history">
+        </tbody>
+      </table>
+      <div class="small-note">Riwayat berikut menampilkan transaksi untuk akun pembeli dan penjual. Rating hanya ditentukan oleh pembeli yang memberi nilai.</div>
+    </section>
+  </div>
+
+  <script>
+    const account = {
+      isSeller: false,
+      transactions: [
+        { date: '2026-07-01', type: 'Pembeli', detail: 'Beli desain logo', status: 'Selesai', rating: 5 },
+        { date: '2026-07-03', type: 'Penjual', detail: 'Jual layanan SEO', status: 'Selesai', rating: 4 },
+        { date: '2026-07-05', type: 'Pembeli', detail: 'Beli paket iklan', status: 'Proses', rating: null },
+        { date: '2026-07-08', type: 'Penjual', detail: 'Jual jasa penulisan konten', status: 'Selesai', rating: 5 }
+      ]
+    };
+
+    function renderDashboard() {
+      const totalTransaksi = account.transactions.length;
+      const ratings = account.transactions.filter(t => t.rating !== null).map(t => t.rating);
+      const averageRating = ratings.length ? (ratings.reduce((sum, r) => sum + r, 0) / ratings.length) : 0;
+
+      document.getElementById('total-transaksi').textContent = totalTransaksi;
+      document.getElementById('average-rating').textContent = averageRating.toFixed(1);
+      document.getElementById('rating-stars').textContent = getStars(averageRating);
+
+      const noticeCard = document.getElementById('seller-notice-card');
+      const noticeText = document.getElementById('seller-notice');
+      if (!account.isSeller) {
+        noticeText.textContent = 'Anda harus daftar akun jadi penjual jasa untuk bisa menjual layanan.';
+        noticeCard.style.display = 'block';
+      } else {
+        noticeCard.style.display = 'none';
+      }
+
+      const tbody = document.getElementById('transaction-history');
+      tbody.innerHTML = '';
+      account.transactions.forEach(tx => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${tx.date}</td>
+          <td>${tx.type}</td>
+          <td>${tx.detail}</td>
+          <td class="status-${tx.type.toLowerCase()}">${tx.status}</td>
+          <td>${tx.rating !== null ? tx.rating + ' / 5' : '-'}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function getStars(value) {
+      const full = Math.round(value);
+      return '★'.repeat(full) + '☆'.repeat(5 - full);
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+akbar = "kontol"
+print(akbar)
